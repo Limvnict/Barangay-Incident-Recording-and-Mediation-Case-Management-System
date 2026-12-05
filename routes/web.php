@@ -6,9 +6,13 @@ use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    if (!auth()->check())
-        return redirect()->route('login');
-    return auth()->user()->isOfficial() ? redirect()->route('official.dashboard') : redirect()->route('resident.dashboard.index');
+    if (!auth()->check()) {
+        return view('welcome');
+    }
+
+    return auth()->user()->isOfficial()
+        ? redirect()->route('official.dashboard')
+        : redirect()->route('resident.dashboard.index');
 });
 
 Route::middleware('guest')->group(function () {
@@ -28,10 +32,9 @@ Route::middleware(['auth', RoleMiddleware::class . ':resident'])->prefix('reside
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('notices', [NoticeController::class, 'index'])->name('notices.index');
     Route::post('notices/read', [NoticeController::class, 'read'])->name('notices.read');
-
 });
 
-// Barangay 
+// Barangay
 Route::middleware(['auth', RoleMiddleware::class . ':official'])->prefix('official')->name('official.')->group(function () {
     Route::get('dashboard', [CaseController::class, 'index'])->name('dashboard');
     Route::get('calendar', [CaseController::class, 'calendar'])->name('calendar');
@@ -47,5 +50,4 @@ Route::middleware(['auth', RoleMiddleware::class . ':official'])->prefix('offici
 
     Route::post('cases/{incident}/hearings', [HearingController::class, 'store'])->name('cases.hearings');
     Route::resource('hearings', HearingController::class)->only(['edit', 'update', 'destroy']);
-
 });
