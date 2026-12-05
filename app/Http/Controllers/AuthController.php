@@ -46,15 +46,29 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['required', 'regex:/^09[0-9]{9}$/', 'unique:users,phone'],
+            'address' => ['required', 'string', 'max:500'],
+            'residency_status' => ['required', 'string', 'in:resident,non_resident'],
+            'id_type' => ['required', 'string', 'max:100'],
+            'government_id' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'], // Max 2MB
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
+
+        // File upload handling for Valid Government ID
+        $idPath = null;
+        if ($request->hasFile('government_id')) {
+            $idPath = $request->file('government_id')->store('government_ids', 'public');
+        }
 
         $user = User::create([
             'name' => trim($data['name']),
             'email' => strtolower(trim($data['email'])),
             'phone' => $data['phone'],
+            'address' => trim($data['address']),
+            'residency_status' => $data['residency_status'],
+            'id_type' => $data['id_type'],
+            'government_id_path' => $idPath,
             'password' => $data['password'],
-            'role' => 'resident', // public signup is always a resident
+            'role' => 'resident', // Public signup is always a resident
         ]);
 
         Auth::login($user);
