@@ -24,7 +24,7 @@ class AuthController extends Controller
 
         $credentials['email'] = strtolower(trim($credentials['email']));
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()
                 ->withErrors(['email' => 'Invalid email or password.'])
                 ->onlyInput('email');
@@ -48,12 +48,10 @@ class AuthController extends Controller
             'phone' => ['required', 'regex:/^09[0-9]{9}$/', 'unique:users,phone'],
             'address' => ['required', 'string', 'max:500'],
             'residency_status' => ['required', 'string', 'in:resident,non_resident'],
-            'id_type' => ['required', 'string', 'max:100'],
-            'government_id' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'], // Max 2MB
+            'government_id' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        // File upload handling for Valid Government ID
         $idPath = null;
         if ($request->hasFile('government_id')) {
             $idPath = $request->file('government_id')->store('government_ids', 'public');
@@ -65,10 +63,10 @@ class AuthController extends Controller
             'phone' => $data['phone'],
             'address' => trim($data['address']),
             'residency_status' => $data['residency_status'],
-            'id_type' => $data['id_type'],
             'government_id_path' => $idPath,
+            'id_verification_status' => 'pending',
             'password' => $data['password'],
-            'role' => 'resident', // Public signup is always a resident
+            'role' => 'resident',
         ]);
 
         Auth::login($user);
