@@ -124,6 +124,7 @@
                     <thead class="bg-stone-50 border-b border-neutral-200 text-neutral-700 uppercase tracking-wider font-bold sticky top-0">
                         <tr>
                             <th class="p-2.5">Blotter No.</th>
+                            <th class="p-2.5">Filing Purpose</th>
                             <th class="p-2.5">Complainant</th>
                             <th class="p-2.5">Respondent</th>
                             <th class="p-2.5">Type</th>
@@ -139,6 +140,20 @@
                                         {{ $i->blotter_no }}
                                     </a>
                                 </td>
+
+                                {{-- Filing Purpose Badge --}}
+                                <td class="p-2.5 whitespace-nowrap">
+                                    @if(($i->request_type ?? 'with_summons') === 'blotter_only')
+                                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase border bg-stone-100 text-stone-700 border-stone-300">
+                                            📄 Record Only
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase border bg-amber-50 text-amber-900 border-amber-300">
+                                            📜 For KP Summons
+                                        </span>
+                                    @endif
+                                </td>
+
                                 <td class="p-2.5 font-medium text-neutral-900">{{ $i->complainant_name }}</td>
                                 <td class="p-2.5 text-neutral-700">{{ $i->respondent_name }}</td>
                                 <td class="p-2.5 text-neutral-600 uppercase text-[11px]">{{ $i->incident_type }}</td>
@@ -155,7 +170,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="p-8 text-center text-neutral-500">No incident records found.</td>
+                                <td colspan="7" class="p-8 text-center text-neutral-500">No incident records found.</td>
                             </tr>
                         @endforelse
                     </tbody>

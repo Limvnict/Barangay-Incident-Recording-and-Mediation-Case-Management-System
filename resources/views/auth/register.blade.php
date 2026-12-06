@@ -27,7 +27,7 @@
                 </h2>
 
                 <p class="text-xs text-neutral-500 uppercase tracking-widest font-medium">
-                    Barangay Ugac Norte Incident &amp; Mediation Portal
+                    Barangay Ugac Norte Incident & Mediation Portal
                 </p>
             </div>
 
@@ -93,20 +93,29 @@
                         class="w-full bg-stone-50 border border-neutral-300 px-4 py-3 text-sm text-neutral-900 focus:outline-none focus:border-[#762333] focus:bg-white transition">
                 </div>
 
-                <div>
+                {{-- Government ID Upload with Signature Clarity Requirement Notice --}}
+                <div class="space-y-2">
                     <label for="government_id"
-                        class="block text-xs uppercase tracking-wider font-bold text-neutral-700 mb-1">
-                        Upload Valid ID (JPG, PNG, PDF - Max 2MB) <span class="text-[#762333]">*</span>
+                        class="block text-xs uppercase tracking-wider font-bold text-neutral-700">
+                        Upload Valid Government ID (JPG, PNG, PDF - Max 2MB) <span class="text-[#762333]">*</span>
                     </label>
+
+                    {{-- Signature Visibility Guidance Notice --}}
+                    <div class="bg-amber-50/90 border-l-4 border-[#762333] p-3 text-xs text-amber-950 space-y-1">
+                        <p class="font-bold uppercase tracking-wider text-[#762333]">📌 Important Signature Requirement:</p>
+                        <p class="text-[11px] text-amber-900 leading-relaxed">
+                            Ensure the uploaded ID is clear and that your <strong>official signature is clearly visible</strong>. Barangay officials will compare this ID signature against digital signatures captured when you file blotter complaints and KP summons requests.
+                        </p>
+                    </div>
+
                     <div class="border border-dashed border-neutral-300 p-4 bg-stone-50 hover:bg-stone-100 transition">
                         <input type="file" id="government_id" name="government_id" accept=".jpg,.jpeg,.png,.pdf" required
                             class="w-full text-xs text-neutral-600 file:mr-4 file:py-2 file:px-4 file:border-0 file:text-xs file:font-semibold file:bg-[#762333] file:text-white hover:file:bg-[#551724] cursor-pointer">
                     </div>
-                    <p class="text-[11px] text-neutral-500 mt-1">
+                    <p class="text-[11px] text-neutral-500">
                         Your ID will be reviewed and approved by a Barangay Official after registration.
                     </p>
                 </div>
-
 
                 {{-- Email Address --}}
                 <div>
@@ -144,7 +153,7 @@
                 <div class="pt-4">
                     <button type="submit"
                         class="w-full bg-[#762333] hover:bg-[#551724] text-white py-4 font-bold text-xs uppercase tracking-[0.18em] transition shadow-md">
-                        Complete Registration &rarr;
+                        Complete Registration →
                     </button>
                 </div>
             </form>

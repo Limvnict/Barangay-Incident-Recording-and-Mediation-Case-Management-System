@@ -11,7 +11,7 @@
         <div class="flex items-center justify-between gap-4 border-b border-stone-300 pb-4">
             <a href="{{ route('official.dashboard') }}"
                class="text-xs font-bold uppercase tracking-[0.16em] text-stone-600 hover:text-[#762333] transition inline-flex items-center gap-1.5">
-                &larr; Back to Official Ledger
+                ← Back to Official Ledger
             </a>
 
             <div class="flex items-center gap-2">
@@ -29,7 +29,7 @@
             <div class="px-6 sm:px-8 py-6 border-b border-stone-300 bg-[#FAF8F7]/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#852638]">
-                        Barangay Ugac Norte &bull; Katarungang Pambarangay
+                        Barangay Ugac Norte • Katarungang Pambarangay
                     </p>
                     <div class="flex flex-wrap items-center gap-3 mt-1.5">
                         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight font-mono text-stone-900">
@@ -52,6 +52,29 @@
                     </p>
                 </div>
             </div>
+
+            {{-- Request Purpose Banner (Blotter Only vs Summons) --}}
+            @if(($incident->request_type ?? 'with_summons') === 'blotter_only')
+                <div class="px-6 sm:px-8 py-3.5 bg-stone-100 border-b border-stone-300 text-xs text-stone-800 flex items-center justify-between">
+                    <div>
+                        <span class="font-bold uppercase tracking-wider text-stone-900">📄 Filing Purpose: Incident Record Only</span>
+                        <span class="ml-2 text-stone-600 block sm:inline mt-0.5 sm:mt-0">— Filed by complainant for official logging only. No KP summons requested.</span>
+                    </div>
+                    <span class="px-2.5 py-1 text-[10px] font-bold uppercase border bg-white border-stone-300 text-stone-700 shrink-0">
+                        Record Only
+                    </span>
+                </div>
+            @else
+                <div class="px-6 sm:px-8 py-3.5 bg-amber-50/90 border-b border-amber-200 text-xs text-amber-950 flex items-center justify-between">
+                    <div>
+                        <span class="font-bold uppercase tracking-wider text-[#762333]">📜 Filing Purpose: Official KP Summons & Mediation Requested</span>
+                        <span class="ml-2 text-amber-900 block sm:inline mt-0.5 sm:mt-0">— Complainant requests formal hearing schedule and official KP Summons issuance.</span>
+                    </div>
+                    <span class="px-2.5 py-1 text-[10px] font-bold uppercase border bg-white border-amber-300 text-[#762333] shrink-0">
+                        Summons Requested
+                    </span>
+                </div>
+            @endif
 
             {{-- Inline Document Actions Toolbar --}}
             <div class="px-6 sm:px-8 py-3.5 bg-stone-50 border-b border-stone-300 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -102,6 +125,54 @@
             {{-- Case Record Details Component --}}
             <div class="px-6 sm:px-8 py-8 border-b border-stone-300">
                 <x-case-detail :incident="$incident" :editable="true" />
+            </div>
+
+            {{-- Complainant Identity & Signature Verification Audit Block --}}
+            <div class="px-6 sm:px-8 py-6 bg-stone-50 border-b border-stone-300 space-y-4">
+                <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+                    <h3 class="text-xs font-bold uppercase tracking-[0.18em] text-stone-800">
+                        Complainant Identity & Signature Verification
+                    </h3>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border bg-white border-stone-300 text-stone-700">
+                        Official Audit
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {{-- Captured Signature --}}
+                    <div class="bg-white border border-stone-300 p-4 space-y-2">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-stone-400">Captured Complainant Signature</p>
+                        @if($incident->complainant_signature_path)
+                            <div class="h-28 bg-stone-50 border border-stone-200 flex items-center justify-center p-2">
+                                <img src="{{ asset('storage/' . $incident->complainant_signature_path) }}" 
+                                     alt="Complainant Signature" 
+                                     class="max-h-full max-w-full object-contain">
+                            </div>
+                        @else
+                            <div class="h-28 bg-stone-50 border border-dashed border-stone-300 flex items-center justify-center text-xs text-stone-400 italic">
+                                No digital signature captured during filing.
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- Uploaded Government ID --}}
+                    <div class="bg-white border border-stone-300 p-4 space-y-2">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-stone-400">Complainant Valid Government ID</p>
+                        @if(optional($incident->user)->government_id_path)
+                            <div class="h-28 bg-stone-50 border border-stone-200 flex items-center justify-center p-2">
+                                <a href="{{ asset('storage/' . $incident->user->government_id_path) }}" target="_blank" title="Click to open full ID">
+                                    <img src="{{ asset('storage/' . $incident->user->government_id_path) }}" 
+                                         alt="Complainant Valid ID" 
+                                         class="max-h-full max-w-full object-contain hover:opacity-90 transition">
+                                </a>
+                            </div>
+                        @else
+                            <div class="h-28 bg-stone-50 border border-dashed border-stone-300 flex items-center justify-center text-xs text-stone-400 italic">
+                                No uploaded ID available for comparison.
+                            </div>
+                        @endif
+                    </div>
+                </div>
             </div>
 
             {{-- Official Action Section Header --}}
@@ -169,7 +240,7 @@
                         <div class="flex justify-end">
                             <button type="submit"
                                     class="bg-stone-900 hover:bg-[#762333] text-white px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] transition shadow-sm">
-                                Save Hearing Schedule &rarr;
+                                Save Hearing Schedule →
                             </button>
                         </div>
                     </form>

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Hearing;
 use App\Models\Incident;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ComplaintController extends Controller
 {
@@ -116,14 +118,31 @@ class ComplaintController extends Controller
                 'nullable',
                 'regex:/^09[0-9]{9}$/'
             ],
+            'request_type' => 'required|in:blotter_only,with_summons',
             'incident_type' => 'required|in:' . implode(',', Incident::TYPES),
             'incident_date' => 'required|date|before_or_equal:today',
             'location' => 'required|string|max:255',
             'narrative' => 'required|string|min:10',
+            'signature_data' => 'nullable|string',
         ]);
+
+        $signaturePath = null;
+
+        // Process base64 digital signature image if present
+        if (!empty($r->input('signature_data'))) {
+            $image = str_replace('data:image/png;base64,', '', $r->input('signature_data'));
+            $image = str_replace(' ', '+', $image);
+            $imageName = 'signatures/' . Str::uuid() . '.png';
+
+            Storage::disk('public')->put($imageName, base64_decode($image));
+            $signaturePath = $imageName;
+        }
+
+        unset($data['signature_data']);
 
         $data['user_id'] = $r->user()->id;
         $data['complainant_name'] = $r->user()->name;
+        $data['complainant_signature_path'] = $signaturePath;
 
         $data['blotter_no'] = sprintf(
             'BLT-%d-%04d',
