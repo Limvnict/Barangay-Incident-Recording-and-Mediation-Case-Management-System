@@ -76,27 +76,39 @@
                 </div>
             @endif
 
-            {{-- Inline Document Actions Toolbar --}}
+            {{-- Dynamic Actions & KP Forms Toolbar --}}
             <div class="px-6 sm:px-8 py-3.5 bg-stone-50 border-b border-stone-300 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-[10px] font-bold uppercase tracking-widest text-stone-400 mr-1">
-                        KP Forms:
+                        Actions & Forms:
                     </span>
-                    <a href="{{ route('official.cases.print', [$incident, 'summons']) }}"
-                       target="_blank"
-                       class="px-3.5 py-1.5 bg-white border border-stone-300 hover:border-[#762333] hover:text-[#762333] font-bold text-stone-800 transition">
-                        📄 Summons
-                    </a>
-                    <a href="{{ route('official.cases.print', [$incident, 'notice']) }}"
-                       target="_blank"
-                       class="px-3.5 py-1.5 bg-white border border-stone-300 hover:border-[#762333] hover:text-[#762333] font-bold text-stone-800 transition">
-                        📜 Hearing Notice
-                    </a>
-                    <a href="{{ route('official.cases.print', [$incident, 'settlement']) }}"
-                       target="_blank"
-                       class="px-3.5 py-1.5 bg-white border border-stone-300 hover:border-[#762333] hover:text-[#762333] font-bold text-stone-800 transition">
-                        ⚖️ Settlement
-                    </a>
+
+                    @if(($incident->request_type ?? 'with_summons') === 'blotter_only')
+                        <a href="{{ route('official.cases.print', [$incident, 'extract']) }}"
+                           target="_blank"
+                           class="px-3.5 py-1.5 bg-[#762333] text-white hover:bg-[#551724] font-bold transition shadow-sm">
+                            📑 Print Official Blotter Extract
+                        </a>
+                        <span class="text-[11px] text-stone-400 italic ml-1">
+                            (KP Hearing Forms Disabled — Blotter Record Only)
+                        </span>
+                    @else
+                        <a href="{{ route('official.cases.print', [$incident, 'summons']) }}"
+                           target="_blank"
+                           class="px-3.5 py-1.5 bg-white border border-stone-300 hover:border-[#762333] hover:text-[#762333] font-bold text-stone-800 transition">
+                            📄 Summons
+                        </a>
+                        <a href="{{ route('official.cases.print', [$incident, 'notice']) }}"
+                           target="_blank"
+                           class="px-3.5 py-1.5 bg-white border border-stone-300 hover:border-[#762333] hover:text-[#762333] font-bold text-stone-800 transition">
+                            📜 Hearing Notice
+                        </a>
+                        <a href="{{ route('official.cases.print', [$incident, 'settlement']) }}"
+                           target="_blank"
+                           class="px-3.5 py-1.5 bg-white border border-stone-300 hover:border-[#762333] hover:text-[#762333] font-bold text-stone-800 transition">
+                            ⚖️ Settlement
+                        </a>
+                    @endif
                 </div>
 
                 <form action="{{ route('official.cases.destroy', $incident) }}"
@@ -221,30 +233,37 @@
                     </form>
                 </div>
 
-                {{-- Section 2: Mediation Hearing Logistics --}}
-                <div class="p-6 sm:p-8 bg-[#FAF8F7]/50 space-y-4">
-                    <div class="border-b border-stone-200 pb-2">
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-[#852638]">Step 2</span>
-                        <h3 class="text-sm font-bold uppercase tracking-wider text-stone-900">
-                            Schedule Mediation / Arbitration Hearing
-                        </h3>
+                {{-- Section 2: Mediation Hearing Logistics (Only rendered if KP Summons is requested) --}}
+                @if(($incident->request_type ?? 'with_summons') === 'with_summons')
+                    <div class="p-6 sm:p-8 bg-[#FAF8F7]/50 space-y-4">
+                        <div class="border-b border-stone-200 pb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-[#852638]">Step 2</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-stone-900">
+                                Schedule Mediation / Arbitration Hearing
+                            </h3>
+                        </div>
+
+                        <form action="{{ route('official.cases.hearings', $incident) }}" method="POST" class="space-y-4 max-w-3xl">
+                            @csrf
+
+                            <div class="bg-white border border-stone-300 p-5 space-y-4">
+                                <x-hearing-fields />
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit"
+                                        class="bg-stone-900 hover:bg-[#762333] text-white px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] transition shadow-sm">
+                                    Save Hearing Schedule →
+                                </button>
+                            </div>
+                        </form>
                     </div>
-
-                    <form action="{{ route('official.cases.hearings', $incident) }}" method="POST" class="space-y-4 max-w-3xl">
-                        @csrf
-
-                        <div class="bg-white border border-stone-300 p-5 space-y-4">
-                            <x-hearing-fields />
-                        </div>
-
-                        <div class="flex justify-end">
-                            <button type="submit"
-                                    class="bg-stone-900 hover:bg-[#762333] text-white px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] transition shadow-sm">
-                                Save Hearing Schedule →
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                @else
+                    <div class="p-6 sm:p-8 bg-stone-50 text-stone-600 text-xs">
+                        <span class="font-bold uppercase tracking-wider text-stone-800">Note:</span> 
+                        This entry is logged for <strong>Incident Record Only</strong>. Mediation scheduling and KP Summons issuance are skipped unless converted.
+                    </div>
+                @endif
 
             </div>
 
