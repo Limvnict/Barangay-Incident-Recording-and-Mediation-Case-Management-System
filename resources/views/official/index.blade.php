@@ -66,7 +66,7 @@
             <button @click="activeTab = 'incidents'"
                     :class="activeTab === 'incidents' ? 'border-[#762333] text-[#762333] bg-white font-bold' : 'border-transparent text-neutral-500 hover:text-neutral-800'"
                     class="px-4 py-2.5 border-b-2 text-xs uppercase tracking-wider transition focus:outline-none">
-                📋 Incident Records
+                📋 Docket & Incident Records
             </button>
             <button @click="activeTab = 'status_analytics'"
                     :class="activeTab === 'status_analytics' ? 'border-[#762333] text-[#762333] bg-white font-bold' : 'border-transparent text-neutral-500 hover:text-neutral-800'"
@@ -86,21 +86,43 @@
         </div>
 
         {{-- TAB 1: INCIDENT RECORDS TABLE --}}
-        <div x-show="activeTab === 'incidents'" class="bg-white border border-neutral-200 shadow-sm">
+        <div x-show="activeTab === 'incidents'" class="bg-white border border-neutral-200 shadow-sm space-y-0">
             
-            {{-- Filter Bar --}}
-            <form method="GET" class="p-3 bg-stone-50 border-b border-neutral-200">
+            {{-- Separate Filing Purpose Quick Filter Bar --}}
+            <div class="bg-stone-100/70 border-b border-stone-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center space-x-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-2">Filter Category:</span>
+                    <a href="{{ route('official.dashboard', array_merge(request()->query(), ['request_type' => ''])) }}" 
+                       class="px-3 py-1 text-[11px] font-bold uppercase border transition {{ !request('request_type') ? 'bg-[#762333] text-white border-[#762333]' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50' }}">
+                        All Dockets
+                    </a>
+                    <a href="{{ route('official.dashboard', array_merge(request()->query(), ['request_type' => 'with_summons'])) }}" 
+                       class="px-3 py-1 text-[11px] font-bold uppercase border transition {{ request('request_type') === 'with_summons' ? 'bg-[#762333] text-white border-[#762333]' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50' }}">
+                        📜 For KP Summons
+                    </a>
+                    <a href="{{ route('official.dashboard', array_merge(request()->query(), ['request_type' => 'blotter_only'])) }}" 
+                       class="px-3 py-1 text-[11px] font-bold uppercase border transition {{ request('request_type') === 'blotter_only' ? 'bg-[#762333] text-white border-[#762333]' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50' }}">
+                        📄 Incident Record Only
+                    </a>
+                </div>
+            </div>
+
+            {{-- Comprehensive Filter Bar --}}
+            <form method="GET" action="{{ route('official.dashboard') }}" class="p-3 bg-stone-50 border-b border-neutral-200">
+                @if(request('request_type'))
+                    <input type="hidden" name="request_type" value="{{ request('request_type') }}">
+                @endif
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
                     <div class="md:col-span-6">
                         <input type="text" name="search" value="{{ request('search') }}"
-                               placeholder="Search blotter number or complainant..."
+                               placeholder="Search blotter number, complainant, or respondent..."
                                class="w-full border border-neutral-300 bg-white px-3 py-1.5 text-xs text-neutral-900 focus:outline-none focus:border-[#762333]">
                     </div>
 
                     <div class="md:col-span-4">
                         <select name="status"
                                 class="w-full border border-neutral-300 bg-white px-3 py-1.5 text-xs text-neutral-900 focus:outline-none focus:border-[#762333]">
-                            <option value="">All Statuses</option>
+                            <option value="">All Progression Statuses</option>
                             @foreach(\App\Models\Incident::STATUSES as $s)
                                 <option value="{{ $s }}" @selected(request('status') === $s)>{{ $s }}</option>
                             @endforeach
