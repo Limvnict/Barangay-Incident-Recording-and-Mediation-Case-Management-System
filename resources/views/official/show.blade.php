@@ -1,135 +1,185 @@
-
 @extends('layout')
 
+@section('page-title', 'Docket #' . ($incident->blotter_no ?? $incident->id) . ' | Barangay Ugac Norte')
+
 @section('content')
+<div class="min-h-screen bg-[#FAF8F7] text-[#1E1719] font-sans pb-20 selection:bg-[#762333] selection:text-white">
 
-<div class="space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
+    <div class="max-w-5xl mx-auto pt-8 px-4 sm:px-6 lg:px-8 space-y-6">
+
+        {{-- Top Navigation & Primary Action --}}
+        <div class="flex items-center justify-between gap-4 border-b border-stone-300 pb-4">
             <a href="{{ route('official.dashboard') }}"
-               class="text-sm text-emerald-700 hover:underline">
-                &larr; Back to Dashboard
+               class="text-xs font-bold uppercase tracking-[0.16em] text-stone-600 hover:text-[#762333] transition inline-flex items-center gap-1.5">
+                &larr; Back to Official Ledger
             </a>
 
-            <h1 class="text-2xl font-bold text-slate-800 mt-2">
-                Case Details
-            </h1>
-
-            <p class="text-sm text-slate-500">
-                Manage incident records and mediation activities
-            </p>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('official.cases.edit', $incident) }}"
+                   class="bg-[#762333] hover:bg-[#551724] text-white px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] transition shadow-sm">
+                    Edit Record
+                </a>
+            </div>
         </div>
 
-        <a href="{{ route('official.cases.edit', $incident) }}"
-           class="bg-emerald-700 text-white px-4 py-2 rounded-lg hover:bg-emerald-800 text-sm">
-            Edit Complaint
-        </a>
-    </div>
-    <div class="bg-white border rounded-xl p-5 shadow-sm">
-        <h2 class="font-semibold text-slate-800 mb-3">Case Documents and Actions</h2>
+        {{-- Main Legal Docket Sheet --}}
+        <article class="bg-white border border-stone-300 shadow-sm">
 
-        <div class="flex flex-wrap gap-3 text-sm">
+            {{-- Docket Masthead --}}
+            <div class="px-6 sm:px-8 py-6 border-b border-stone-300 bg-[#FAF8F7]/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#852638]">
+                        Barangay Ugac Norte &bull; Katarungang Pambarangay
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 mt-1.5">
+                        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight font-mono text-stone-900">
+                            {{ $incident->blotter_no ?? 'CASE #' . $incident->id }}
+                        </h1>
+                        <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest border
+                            @if ($incident->status === 'resolved') bg-emerald-50 text-emerald-900 border-emerald-300
+                            @elseif ($incident->status === 'ongoing') bg-amber-50 text-amber-900 border-amber-300
+                            @else bg-stone-100 text-stone-800 border-stone-300
+                            @endif">
+                            {{ $incident->status }}
+                        </span>
+                    </div>
+                </div>
 
-            <a href="{{ route('official.cases.print', [$incident, 'summons']) }}"
-               target="_blank"
-               class="border border-emerald-600 text-emerald-700 px-4 py-2 rounded-lg hover:bg-emerald-50">
-                Print Summons
-            </a>
+                <div class="text-left md:text-right text-xs text-stone-500 font-mono">
+                    <p class="text-[10px] uppercase font-bold tracking-widest text-stone-400">Date Logged</p>
+                    <p class="font-bold text-stone-800 mt-0.5">
+                        {{ optional($incident->created_at)->format('M d, Y') ?? '—' }}
+                    </p>
+                </div>
+            </div>
 
-            <a href="{{ route('official.cases.print', [$incident, 'notice']) }}"
-               target="_blank"
-               class="border border-emerald-600 text-emerald-700 px-4 py-2 rounded-lg hover:bg-emerald-50">
-                Print Hearing Notice
-            </a>
+            {{-- Inline Document Actions Toolbar --}}
+            <div class="px-6 sm:px-8 py-3.5 bg-stone-50 border-b border-stone-300 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-stone-400 mr-1">
+                        KP Forms:
+                    </span>
+                    <a href="{{ route('official.cases.print', [$incident, 'summons']) }}"
+                       target="_blank"
+                       class="px-3.5 py-1.5 bg-white border border-stone-300 hover:border-[#762333] hover:text-[#762333] font-bold text-stone-800 transition">
+                        📄 Summons
+                    </a>
+                    <a href="{{ route('official.cases.print', [$incident, 'notice']) }}"
+                       target="_blank"
+                       class="px-3.5 py-1.5 bg-white border border-stone-300 hover:border-[#762333] hover:text-[#762333] font-bold text-stone-800 transition">
+                        📜 Hearing Notice
+                    </a>
+                    <a href="{{ route('official.cases.print', [$incident, 'settlement']) }}"
+                       target="_blank"
+                       class="px-3.5 py-1.5 bg-white border border-stone-300 hover:border-[#762333] hover:text-[#762333] font-bold text-stone-800 transition">
+                        ⚖️ Settlement
+                    </a>
+                </div>
 
-            <a href="{{ route('official.cases.print', [$incident, 'settlement']) }}"
-               target="_blank"
-               class="border border-emerald-600 text-emerald-700 px-4 py-2 rounded-lg hover:bg-emerald-50">
-                Print Settlement
-            </a>
+                <form action="{{ route('official.cases.destroy', $incident) }}"
+                      method="POST"
+                      onsubmit="return confirm('Permanently delete this case record?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                            class="text-xs font-bold text-red-700 hover:text-red-900 border border-red-200 bg-red-50 hover:bg-red-100 px-3 py-1.5 transition">
+                        Delete Case
+                    </button>
+                </form>
+            </div>
 
-            <form action="{{ route('official.cases.destroy', $incident) }}"
-                  method="POST"
-                  onsubmit="return confirm('Are you sure you want to delete this whole case?')"
-                  class="ml-auto">
+            {{-- Repeat Respondent Alert --}}
+            @if ($others > 0)
+                <div class="px-6 sm:px-8 py-3.5 bg-amber-50/90 border-b border-amber-200 text-xs text-amber-950 flex items-center justify-between">
+                    <div>
+                        <span class="font-bold uppercase tracking-wider text-[#762333]">⚠️ Prior Record Match:</span>
+                        <span class="ml-1 font-semibold">{{ $incident->respondent_name }}</span> was also listed as respondent in
+                        <span class="font-bold text-[#762333]">{{ $others }} other case(s)</span>.
+                    </div>
+                </div>
+            @endif
 
-                @csrf
-                @method('DELETE')
+            {{-- Case Record Details Component --}}
+            <div class="px-6 sm:px-8 py-8 border-b border-stone-300">
+                <x-case-detail :incident="$incident" :editable="true" />
+            </div>
 
-                <button type="submit"
-                        class="border border-red-200 text-red-600 px-4 py-2 rounded-lg hover:bg-red-50">
-                    Delete Case
-                </button>
-            </form>
+            {{-- Official Action Section Header --}}
+            <div class="px-6 sm:px-8 py-4 bg-stone-100/70 border-b border-stone-300">
+                <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-stone-700">
+                    Katarungang Pambarangay Official Actions
+                </h2>
+            </div>
 
-        </div>
-    </div>
-    @if ($others > 0)
-        <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4">
-            <p class="font-semibold">Previous Case Record</p>
-            <p class="text-sm mt-1">
-                {{ $incident->respondent_name }} was also listed as a respondent
-                in {{ $others }} other case(s).
-            </p>
-        </div>
-    @endif
-    <x-case-detail :incident="$incident" :editable="true" />
-    <div class="bg-white border rounded-xl p-5 shadow-sm">
+            {{-- Integrated Actions: Status Update & Mediation Scheduling --}}
+            <div class="divide-y divide-stone-300">
 
-        <h2 class="text-lg font-semibold text-slate-800">
-            Update Case Status
-        </h2>
+                {{-- Section 1: Update Case Progression Status --}}
+                <div class="p-6 sm:p-8 bg-white space-y-4">
+                    <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-[#852638]">Step 1</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-stone-900">
+                                Case Status Progression
+                            </h3>
+                        </div>
+                        <span class="text-xs text-stone-500 font-mono">Current: <strong>{{ strtoupper($incident->status) }}</strong></span>
+                    </div>
 
-        <p class="text-sm text-slate-500 mb-4">
-            Change the current progress of this incident.
-        </p>
+                    <form action="{{ route('official.cases.status', $incident) }}" method="POST" class="space-y-4 max-w-2xl">
+                        @csrf
+                        @method('PATCH')
 
-        <form action="{{ route('official.cases.status', $incident) }}"
-              method="POST">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                            <div class="sm:col-span-2">
+                                <x-input-field
+                                    label="Select New Status"
+                                    name="status"
+                                    type="select"
+                                    :options="\App\Models\Incident::STATUSES"
+                                    :value="$incident->status"
+                                />
+                            </div>
+                            <div>
+                                <button type="submit"
+                                        class="w-full bg-[#762333] hover:bg-[#551724] text-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition">
+                                    Update Status
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
 
-            @csrf
-            @method('PATCH')
+                {{-- Section 2: Mediation Hearing Logistics --}}
+                <div class="p-6 sm:p-8 bg-[#FAF8F7]/50 space-y-4">
+                    <div class="border-b border-stone-200 pb-2">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-[#852638]">Step 2</span>
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-stone-900">
+                            Schedule Mediation / Arbitration Hearing
+                        </h3>
+                    </div>
 
-            <x-input-field
-                label="Case Status"
-                name="status"
-                type="select"
-                :options="\App\Models\Incident::STATUSES"
-                :value="$incident->status"
-            />
+                    <form action="{{ route('official.cases.hearings', $incident) }}" method="POST" class="space-y-4 max-w-3xl">
+                        @csrf
 
-            <button type="submit"
-                    class="bg-emerald-700 text-white px-5 py-2 rounded-lg hover:bg-emerald-800">
-                Update Status
-            </button>
+                        <div class="bg-white border border-stone-300 p-5 space-y-4">
+                            <x-hearing-fields />
+                        </div>
 
-        </form>
-    </div>
-    <div class="bg-white border rounded-xl p-5 shadow-sm">
+                        <div class="flex justify-end">
+                            <button type="submit"
+                                    class="bg-stone-900 hover:bg-[#762333] text-white px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] transition shadow-sm">
+                                Save Hearing Schedule &rarr;
+                            </button>
+                        </div>
+                    </form>
+                </div>
 
-        <h2 class="text-lg font-semibold text-slate-800">
-            Schedule a Mediation Hearing
-        </h2>
+            </div>
 
-        <p class="text-sm text-slate-500 mb-4">
-            Set the hearing schedule and record its details.
-        </p>
+        </article>
 
-        <form action="{{ route('official.cases.hearings', $incident) }}"
-              method="POST">
-
-            @csrf
-
-            <x-hearing-fields />
-
-            <button type="submit"
-                    class="bg-emerald-700 text-white px-5 py-2 rounded-lg hover:bg-emerald-800 mt-3">
-                Save Hearing
-            </button>
-
-        </form>
     </div>
 
 </div>
-
 @endsection
