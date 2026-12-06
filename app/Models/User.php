@@ -27,6 +27,11 @@ class User extends Authenticatable
         return $this->role === 'official';
     }
 
+    public function isResident(): bool
+    {
+        return $this->role === 'resident';
+    }
+
     public function incidents()
     {
         return $this->hasMany(Incident::class);

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Official;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Hearing, Incident, Notice, SmsLog};
+use App\Models\{Hearing, Incident, Notice, SmsLog, User};
 use Illuminate\Http\Request;
 
 class CaseController extends Controller
@@ -11,6 +11,10 @@ class CaseController extends Controller
     public function index(Request $r)
     {
         $q = Incident::latest();
+
+        if ($r->filled('request_type')) {
+            $q->where('request_type', $r->request_type);
+        }
 
         if ($r->filled('status')) {
             $q->where('status', $r->status);
@@ -30,7 +34,6 @@ class CaseController extends Controller
             ->groupBy('status')
             ->pluck('c', 'status');
 
-        // Dashboard stats
         $totalCases = Incident::count();
 
         $thisMonth = Incident::whereMonth('incident_date', now()->month)
@@ -44,6 +47,14 @@ class CaseController extends Controller
             ->orderByDesc('total')
             ->first();
 
+        // Kumuha ng pending resident verifications para sa notification badge at listahan
+        $pendingUsers = User::where('role', 'resident')
+            ->where('id_verification_status', 'pending')
+            ->latest()
+            ->get();
+
+        $pendingVerificationCount = $pendingUsers->count();
+
         return view('official.index', [
             'incidents' => $q->paginate(10)->withQueryString(),
             'counts' => $counts,
@@ -51,6 +62,8 @@ class CaseController extends Controller
             'thisMonth' => $thisMonth,
             'todayCases' => $todayCases,
             'mostCommon' => $mostCommon,
+            'pendingUsers' => $pendingUsers,
+            'pendingVerificationCount' => $pendingVerificationCount,
         ]);
     }
 
@@ -61,10 +74,13 @@ class CaseController extends Controller
             ->where('id', '!=', $incident->id)
             ->count();
 
-        return view('official.show', [
-            'incident' => $incident->load('hearings'),
-            'others' => $others,
-        ]);
+        $incident->load('hearings');
+
+        if ($incident->request_type === 'blotter_only') {
+            return view('official.blotter-only', compact('incident', 'others'));
+        }
+
+        return view('official.show', compact('incident', 'others'));
     }
 
     public function edit(Incident $incident)
@@ -107,6 +123,10 @@ class CaseController extends Controller
 
     public function updateStatus(Request $r, Incident $incident)
     {
+        if ($incident->request_type === 'blotter_only') {
+            return back()->with('error', 'Action prohibited: Incident Record Only cases cannot have their status updated.');
+        }
+
         $r->validate([
             'status' => 'required|in:' . implode(',', Incident::STATUSES),
         ]);

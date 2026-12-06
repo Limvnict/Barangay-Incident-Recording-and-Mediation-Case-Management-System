@@ -32,7 +32,23 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        $user = Auth::user();
+
+        // 1. KUNG OFFICIAL: Direkta sa official dashboard
+        if ($user->role === 'official' || (method_exists($user, 'isOfficial') && $user->isOfficial())) {
+            return redirect()->route('official.dashboard');
+        }
+
+        // 2. KUNG RESIDENT: Suriin ang ID verification status nang hindi nag-a-autologout
+        if ($user->role === 'resident') {
+            if ($user->id_verification_status !== 'approved') {
+                return redirect()->route('resident.verification-status');
+            }
+
+            return redirect()->intended('/resident/dashboard');
+        }
+
+        return redirect()->to('/');
     }
 
     public function showRegister(): View
@@ -69,10 +85,12 @@ class AuthController extends Controller
             'role' => 'resident',
         ]);
 
+        // Awtomatikong i-log in ang bagong resident at i-regenerate ang session
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/');
+        // Diretsong i-redirect sa verification status page para makita ang status banner
+        return redirect()->route('resident.verification-status');
     }
 
     public function logout(Request $request): RedirectResponse

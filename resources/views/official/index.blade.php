@@ -4,7 +4,8 @@
 
 @section('content')
 
-<div class="min-h-screen bg-[#FAF8F7] text-[#1E1719] font-sans pb-10 selection:bg-[#762333] selection:text-white" x-data="{ activeTab: 'incidents' }">
+<div class="min-h-screen bg-[#FAF8F7] text-[#1E1719] font-sans pb-10 selection:bg-[#762333] selection:text-white" 
+     x-data="{ activeTab: '{{ request('request_type') || request('status') || request('search') ? 'incidents' : 'incidents' }}' }">
 
     <div class="max-w-7xl mx-auto space-y-5 pt-4 px-4 sm:px-6 lg:px-8">
 
@@ -35,6 +36,25 @@
                 </p>
             </div>
         </div>
+
+        {{-- Top Notification Alert Banner for Pending Verifications --}}
+        @if(isset($pendingVerificationCount) && $pendingVerificationCount > 0)
+            <div class="bg-amber-50 border-l-4 border-amber-600 p-4 shadow-sm flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-amber-600 text-lg">⚠️</span>
+                    <div>
+                        <p class="text-xs font-bold text-amber-900 uppercase tracking-wider">Pending Resident Action Required</p>
+                        <p class="text-xs text-amber-800">
+                            Mayroong <strong>{{ $pendingVerificationCount }}</strong> bagong resident na naghihintay ng ID verification.
+                        </p>
+                    </div>
+                </div>
+                <a href="{{ route('official.verifications.index') }}" 
+                   class="bg-[#762333] hover:bg-[#551724] text-white text-xs font-bold uppercase px-3 py-1.5 transition inline-block">
+                    Review Now →
+                </a>
+            </div>
+        @endif
 
         {{-- Compact Metrics Strip --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -73,34 +93,33 @@
                     class="px-4 py-2.5 border-b-2 text-xs uppercase tracking-wider transition focus:outline-none">
                 📊 Status Analytics
             </button>
-            @if(isset($pendingUsers) && $pendingUsers->count() > 0)
-                <button @click="activeTab = 'verifications'"
-                        :class="activeTab === 'verifications' ? 'border-[#762333] text-[#762333] bg-white font-bold' : 'border-transparent text-neutral-500 hover:text-neutral-800'"
-                        class="px-4 py-2.5 border-b-2 text-xs uppercase tracking-wider transition focus:outline-none flex items-center gap-1.5">
-                    <span>🪪 ID Verifications</span>
-                    <span class="bg-[#762333] text-white text-[10px] px-1.5 py-0.2 font-bold rounded-full">
-                        {{ $pendingUsers->count() }}
+            <a href="{{ route('official.verifications.index') }}"
+               class="px-4 py-2.5 border-b-2 border-transparent text-neutral-500 hover:text-neutral-800 text-xs uppercase tracking-wider transition focus:outline-none flex items-center gap-1.5">
+                <span>🪪 ID Verifications</span>
+                @if(isset($pendingVerificationCount) && $pendingVerificationCount > 0)
+                    <span class="bg-[#762333] text-white text-[10px] px-2 py-0.5 font-bold rounded-full animate-pulse">
+                        {{ $pendingVerificationCount }}
                     </span>
-                </button>
-            @endif
+                @endif
+            </a>
         </div>
 
         {{-- TAB 1: INCIDENT RECORDS TABLE --}}
         <div x-show="activeTab === 'incidents'" class="bg-white border border-neutral-200 shadow-sm space-y-0">
             
-            {{-- Separate Filing Purpose Quick Filter Bar --}}
+            {{-- Category Filter Bar (All / KP Summons / Blotter Only) --}}
             <div class="bg-stone-100/70 border-b border-stone-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center space-x-1">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-2">Filter Category:</span>
-                    <a href="{{ route('official.dashboard', array_merge(request()->query(), ['request_type' => ''])) }}" 
+                    <a href="{{ route('official.dashboard', array_merge(request()->except('request_type', 'page'))) }}" 
                        class="px-3 py-1 text-[11px] font-bold uppercase border transition {{ !request('request_type') ? 'bg-[#762333] text-white border-[#762333]' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50' }}">
                         All Dockets
                     </a>
-                    <a href="{{ route('official.dashboard', array_merge(request()->query(), ['request_type' => 'with_summons'])) }}" 
+                    <a href="{{ route('official.dashboard', array_merge(request()->query(), ['request_type' => 'with_summons', 'page' => 1])) }}" 
                        class="px-3 py-1 text-[11px] font-bold uppercase border transition {{ request('request_type') === 'with_summons' ? 'bg-[#762333] text-white border-[#762333]' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50' }}">
                         📜 For KP Summons
                     </a>
-                    <a href="{{ route('official.dashboard', array_merge(request()->query(), ['request_type' => 'blotter_only'])) }}" 
+                    <a href="{{ route('official.dashboard', array_merge(request()->query(), ['request_type' => 'blotter_only', 'page' => 1])) }}" 
                        class="px-3 py-1 text-[11px] font-bold uppercase border transition {{ request('request_type') === 'blotter_only' ? 'bg-[#762333] text-white border-[#762333]' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50' }}">
                         📄 Incident Record Only
                     </a>
@@ -205,7 +224,7 @@
         </div>
 
         {{-- TAB 2: STATUS ANALYTICS --}}
-        <div x-show="activeTab === 'status_analytics'" class="bg-white border border-neutral-200 p-5 shadow-sm space-y-4" style="display: none;">
+        <div x-show="activeTab === 'status_analytics'" class="bg-white border border-neutral-200 p-5 shadow-sm space-y-4" x-cloak>
             <h2 class="text-sm font-bold uppercase tracking-wider text-neutral-700 border-b border-neutral-200 pb-2">
                 Case Distribution Breakdown
             </h2>
@@ -238,54 +257,6 @@
                 @endforeach
             </div>
         </div>
-
-        {{-- TAB 3: VERIFICATION QUEUE --}}
-        @if(isset($pendingUsers) && $pendingUsers->count() > 0)
-            <div x-show="activeTab === 'verifications'" class="bg-white border border-neutral-200 p-5 shadow-sm space-y-4" style="display: none;">
-                <h2 class="text-sm font-bold uppercase tracking-wider text-neutral-700 border-b border-neutral-200 pb-2">
-                    Pending Resident Valid IDs
-                </h2>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    @foreach($pendingUsers as $user)
-                        <div class="border border-neutral-200 p-4 bg-stone-50 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="font-bold text-xs text-neutral-900">{{ $user->name }}</span>
-                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200">
-                                    {{ $user->residency_status }}
-                                </span>
-                            </div>
-
-                            @if($user->government_id_path)
-                                <a href="{{ asset('storage/' . $user->government_id_path) }}" target="_blank" 
-                                   class="text-xs font-bold text-[#762333] hover:underline block">
-                                    📄 View Uploaded Government ID →
-                                </a>
-                            @endif
-
-                            <div class="flex items-center gap-2 pt-2 border-t border-neutral-200">
-                                <form method="POST" action="{{ route('official.users.approve-id', $user) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="bg-[#762333] text-white px-3 py-1.5 text-xs font-bold uppercase hover:bg-[#551724]">
-                                        Approve
-                                    </button>
-                                </form>
-                                <form method="POST" action="{{ route('official.users.reject-id', $user) }}" class="flex-1 flex gap-1">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="text" name="id_remarks" required placeholder="Reason for rejection"
-                                           class="w-full border border-neutral-300 bg-white px-2 py-1 text-xs focus:outline-none">
-                                    <button type="submit" class="border border-[#762333] text-[#762333] px-3 py-1 text-xs font-bold uppercase hover:bg-stone-100">
-                                        Reject
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @endif
 
     </div>
 </div>

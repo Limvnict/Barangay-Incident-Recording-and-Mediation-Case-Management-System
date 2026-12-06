@@ -1,40 +1,64 @@
 <?php
+
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Official\{CaseController, DocumentController, HearingController, ReportController};
-use App\Http\Controllers\Resident\{ComplaintController, NoticeController, ProfileController};
+use App\Http\Controllers\Official\{CaseController, DocumentController, HearingController, ReportController, UserVerificationController};
+use App\Http\Controllers\Resident\{ComplaintController, NoticeController, ProfileController, VerificationStatusController};
+use App\Http\Middleware\EnsureIdIsApproved;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
 
+// Root Redirection Logic
 Route::get('/', function () {
     if (!auth()->check()) {
         return view('welcome');
     }
 
-    return auth()->user()->isOfficial()
-        ? redirect()->route('official.dashboard')
-        : redirect()->route('resident.dashboard.index');
+    $user = auth()->user();
+
+    // Tiyaking Official ang itinuturo sa official dashboard, at Resident lang sa resident logic
+    if ($user->role === 'official' || (method_exists($user, 'isOfficial') && $user->isOfficial())) {
+        return redirect()->route('official.dashboard');
+    }
+
+    if ($user->role === 'resident') {
+        if ($user->id_verification_status !== 'approved') {
+            return redirect()->route('resident.verification-status');
+        }
+        return redirect()->route('resident.dashboard.index');
+    }
+
+    return view('welcome');
 });
 
+// Guest Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
 });
+
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Resident
+// Resident Group
 Route::middleware(['auth', RoleMiddleware::class . ':resident'])->prefix('resident')->name('resident.')->group(function () {
-    Route::resource('dashboard', ComplaintController::class)->only(['index', 'create', 'store', 'show'])
-        ->parameters(['dashboard' => 'incident']);
-    Route::get('calendar', [ComplaintController::class, 'calendar'])->name('calendar');
-    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('notices', [NoticeController::class, 'index'])->name('notices.index');
-    Route::post('notices/read', [NoticeController::class, 'read'])->name('notices.read');
+    // Accessible kahit pending o rejected pa ang ID status
+    Route::get('verification-status', [VerificationStatusController::class, 'show'])->name('verification-status');
+    Route::put('reupload-id', [VerificationStatusController::class, 'reupload'])->name('reupload-id');
+
+    // Nangangailangan ng approved ID bago ma-access ang regular tools
+    Route::middleware([EnsureIdIsApproved::class])->group(function () {
+        Route::resource('dashboard', ComplaintController::class)->only(['index', 'create', 'store', 'show'])
+            ->parameters(['dashboard' => 'incident']);
+        Route::get('calendar', [ComplaintController::class, 'calendar'])->name('calendar');
+        Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::get('notices', [NoticeController::class, 'index'])->name('notices.index');
+        Route::post('notices/read', [NoticeController::class, 'read'])->name('notices.read');
+    });
 });
 
-// Barangay
+// Official / Barangay Group
 Route::middleware(['auth', RoleMiddleware::class . ':official'])->prefix('official')->name('official.')->group(function () {
     Route::get('dashboard', [CaseController::class, 'index'])->name('dashboard');
     Route::get('calendar', [CaseController::class, 'calendar'])->name('calendar');
@@ -50,4 +74,9 @@ Route::middleware(['auth', RoleMiddleware::class . ':official'])->prefix('offici
 
     Route::post('cases/{incident}/hearings', [HearingController::class, 'store'])->name('cases.hearings');
     Route::resource('hearings', HearingController::class)->only(['edit', 'update', 'destroy']);
+
+    // Official Resident ID Verification Management
+    Route::get('verifications', [UserVerificationController::class, 'index'])->name('verifications.index');
+    Route::patch('users/{user}/approve-id', [UserVerificationController::class, 'approveId'])->name('users.approve-id');
+    Route::patch('users/{user}/reject-id', [UserVerificationController::class, 'rejectId'])->name('users.reject-id');
 });

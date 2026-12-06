@@ -70,7 +70,6 @@ class ReportController extends Controller
         $totalDays = 0;
 
         foreach ($filtered as $incident) {
-
             // Count by status
             $status = $incident->status;
             if (!isset($byStatus[$status])) {
@@ -99,10 +98,13 @@ class ReportController extends Controller
             }
             $byMonth[$month]++;
 
-            // Calculate settled cases
-            if ($incident->status == 'Settled') {
+            // Calculate settled cases safely
+            if (strtolower((string) $incident->status) === 'settled') {
                 $settledCount++;
-                $totalDays += $incident->created_at->diffInDays($incident->updated_at);
+
+                if ($incident->created_at && $incident->updated_at) {
+                    $totalDays += $incident->created_at->diffInDays($incident->updated_at);
+                }
             }
         }
 

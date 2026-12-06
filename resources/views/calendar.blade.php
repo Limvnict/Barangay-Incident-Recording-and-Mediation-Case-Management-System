@@ -1,131 +1,117 @@
 @extends('layout')
 
+@section('page-title', 'Hearing Calendar | Barangay Ugac Norte')
+
 @section('content')
+<div class="min-h-screen bg-[#FAF8F7] text-[#1E1719] py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto space-y-6">
 
-<div class="space-y-6">
-
-    {{-- Page Header --}}
-    <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-800">Hearing Calendar</h1>
-            <p class="text-sm text-gray-500 mt-1">
-                {{ $isOfficial ? 'Monitor all upcoming barangay mediation hearings.' : 'View upcoming hearings for your complaints.' }}
-            </p>
-        </div>
-
-        <div class="bg-emerald-50 border border-emerald-100 rounded-xl px-5 py-3">
-            <p class="text-xs font-medium text-emerald-700">Upcoming Hearings</p>
-            <p class="text-2xl font-bold text-emerald-800">
-                {{ $hearings->count() }}
-            </p>
-        </div>
-    </div>
-
-    {{-- Hearing List --}}
-    @forelse ($hearings->groupBy(fn ($h) => $h->hearing_date->format('l, M d, Y')) as $day => $list)
-
-        <div>
-            <div class="flex items-center gap-2 mb-3">
-                <div class="w-1 h-6 bg-emerald-600 rounded-full"></div>
-
-                <h2 class="font-semibold text-gray-800">{{ $day }}</h2>
-
-                <span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">
-                    {{ $list->count() }}
-                    {{ $list->count() === 1 ? 'hearing' : 'hearings' }}
+        {{-- Page Header & Metric Card --}}
+        <div class="bg-white border border-stone-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <span class="block text-[9px] font-bold tracking-[0.2em] text-[#852638] uppercase">
+                    Katarungang Pambarangay Schedule
                 </span>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
+                    Mediation & Hearing Calendar
+                </h1>
+                <p class="text-xs text-stone-500 mt-1">
+                    {{ $isOfficial ? 'Monitor and manage all scheduled barangay mediation proceedings.' : 'View official mediation schedules for your active complaints.' }}
+                </p>
             </div>
 
+            <div class="bg-[#FAF8F7] border border-stone-200 px-5 py-3 text-left sm:text-right shrink-0">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                    Total Scheduled
+                </span>
+                <span class="text-2xl font-bold text-[#762333]">
+                    {{ $hearings->count() }}
+                </span>
+            </div>
+        </div>
+
+        {{-- Hearing List Grouped by Day --}}
+        @forelse ($hearings->groupBy(fn ($h) => $h->hearing_date->format('l, F d, Y')) as $day => $list)
+
             <div class="space-y-3">
-                @foreach ($list as $hearing)
+                {{-- Date Group Header --}}
+                <div class="flex items-center justify-between border-b border-stone-300 pb-2 pt-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-1.5 h-4 bg-[#762333]"></div>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-stone-900">{{ $day }}</h2>
+                    </div>
 
-                    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm hover:border-emerald-300 transition">
+                    <span class="text-[10px] font-bold uppercase tracking-wider bg-stone-200 text-stone-700 px-2.5 py-0.5 border border-stone-300">
+                        {{ $list->count() }} {{ $list->count() === 1 ? 'Hearing Scheduled' : 'Hearings Scheduled' }}
+                    </span>
+                </div>
 
-                        <div class="flex flex-wrap items-center justify-between gap-4">
+                {{-- Hearing Cards --}}
+                <div class="space-y-3">
+                    @foreach ($list as $hearing)
 
-                            <div class="flex items-center gap-4">
+                        <div class="bg-white border border-stone-200 p-5 shadow-sm hover:border-[#762333]/40 transition">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 
-                                {{-- Date and Time --}}
-                                <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-center min-w-24">
-                                    <p class="text-xs font-semibold text-emerald-700">
-                                        {{ $hearing->hearing_date->format('M d, Y') }}
-                                    </p>
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
 
-                                    <p class="text-sm font-bold text-emerald-900 mt-1">
-                                        {{ $hearing->hearing_date->format('g:i A') }}
-                                    </p>
+                                    {{-- Time & Date Badge --}}
+                                    <div class="bg-[#FAF8F7] border border-stone-200 p-3 text-center min-w-32 shrink-0">
+                                        <span class="block text-[10px] font-mono font-bold uppercase text-stone-500">
+                                            {{ $hearing->hearing_date->format('M d, Y') }}
+                                        </span>
+                                        <span class="block text-sm font-mono font-bold text-[#762333] mt-0.5">
+                                            {{ $hearing->hearing_date->format('h:i A') }}
+                                        </span>
+                                    </div>
+
+                                    {{-- Hearing Info --}}
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold uppercase tracking-wider text-stone-900">
+                                                {{ $hearing->stage }}
+                                            </span>
+                                            <span class="text-[9px] font-mono font-bold uppercase px-2 py-0.5 bg-amber-50 text-amber-900 border border-amber-200">
+                                                Blotter #{{ $hearing->incident->blotter_no }}
+                                            </span>
+                                        </div>
+
+                                        <p class="text-xs text-stone-700 font-medium">
+                                            Complainant: <span class="font-bold text-stone-900">{{ $hearing->incident->complainant_name }}</span>
+                                            <span class="text-stone-400 font-normal mx-1">vs.</span>
+                                            Respondent: <span class="font-bold text-stone-900">{{ $hearing->incident->respondent_name }}</span>
+                                        </p>
+                                    </div>
+
                                 </div>
 
-                                {{-- Hearing Information --}}
-                                <div>
-                                    <h3 class="font-semibold text-gray-800">
-                                        {{ $hearing->stage }}
-                                    </h3>
-
-                                    <p class="text-sm text-gray-600 mt-1">
-                                        {{ $hearing->incident->complainant_name }}
-                                        <span class="text-gray-400">vs.</span>
-                                        {{ $hearing->incident->respondent_name }}
-                                    </p>
-
-                                    <p class="text-xs text-gray-500 mt-2">
-                                        Blotter No:
-                                        <span class="font-medium text-gray-700">
-                                            {{ $hearing->incident->blotter_no }}
-                                        </span>
-                                    </p>
+                                {{-- View Docket Action --}}
+                                <div class="shrink-0 self-start md:self-center pt-2 md:pt-0">
+                                    <a href="{{ $isOfficial ? route('official.cases.show', $hearing->incident) : route('resident.dashboard.show', $hearing->incident) }}"
+                                       class="border border-stone-300 bg-white hover:bg-[#762333] text-stone-800 hover:text-white text-xs font-bold uppercase tracking-wider px-4 py-2 transition inline-block shadow-sm">
+                                        View Case Docket
+                                    </a>
                                 </div>
 
                             </div>
-
-                            {{-- View Case --}}
-                            <a
-                                href="{{ $isOfficial ? route('official.cases.show', $hearing->incident) : route('resident.dashboard.show', $hearing->incident) }}"
-                                class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
-                                View Case
-                                <span>→</span>
-                            </a>
-
                         </div>
 
-                    </div>
-
-                @endforeach
-            </div>
-        </div>
-
-    @empty
-
-        {{-- Empty State --}}
-        <div class="bg-white border border-gray-200 rounded-xl p-12 text-center shadow-sm">
-
-            <div class="flex justify-center mb-4">
-                <div class="bg-emerald-50 rounded-full p-5">
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                         class="w-10 h-10 text-emerald-600"
-                         fill="none"
-                         viewBox="0 0 24 24"
-                         stroke="currentColor">
-                        <path stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="1.5"
-                              d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
-                    </svg>
+                    @endforeach
                 </div>
             </div>
 
-            <h2 class="text-lg font-semibold text-gray-800">
-                No Upcoming Hearings
-            </h2>
+        @empty
 
-            <p class="text-sm text-gray-500 mt-1">
-                There are currently no scheduled mediation hearings.
-            </p>
+            {{-- Empty State --}}
+            <div class="bg-white border border-stone-200 p-12 text-center shadow-sm space-y-2">
+                <p class="text-sm font-bold text-stone-800 uppercase tracking-wider">No Scheduled Hearings</p>
+                <p class="text-xs text-stone-500">
+                    There are currently no active mediation hearings on the barangay docket.
+                </p>
+            </div>
 
-        </div>
+        @endforelse
 
-    @endforelse
-
+    </div>
 </div>
-
 @endsection
