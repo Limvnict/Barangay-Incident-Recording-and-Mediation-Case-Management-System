@@ -9,8 +9,8 @@
     <header class="w-full border-b border-neutral-200 bg-white/95 backdrop-blur-sm">
         <div class="max-w-7xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-4">
             <a href="{{ url('/') }}" class="flex items-center gap-3 min-w-0 group">
-                <div class="w-9 h-9 shrink-0 border border-red-900/20 bg-neutral-50 p-1 flex items-center justify-center">
-                    <img src="{{ asset('images/barangay-logo.png') }}"
+                <div class="w-9 h-9 shrink-0 border bg-neutral-50 p-1 flex items-center justify-center">
+                    <img src="{{ asset('image/Barangay Ugac Norte Mediation Emblem.png') }}"
                          alt="Barangay Seal"
                          class="w-full h-full object-contain"
                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -21,7 +21,7 @@
                 <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] uppercase tracking-[0.16em] text-neutral-500">
                     <span class="font-semibold text-neutral-800">Republic of the Philippines</span>
                     <span class="hidden sm:inline text-red-900/50">/</span>
-                    <span class="hidden sm:inline text-red-900 font-medium">BIMS Authentication</span>
+                    <span class="hidden sm:inline text-red-900 font-medium">E-Blotter Authentication</span>
                 </div>
             </a>
 
@@ -38,7 +38,7 @@
             <div class="mb-8 text-center space-y-2">
                 <p class="text-[11px] uppercase tracking-[0.2em] font-semibold text-red-900">Account Access</p>
                 <h1 class="text-3xl font-light text-neutral-950 tracking-tight">
-                    Sign in to <span class="font-semibold text-red-900">BIMS</span>
+                    Sign in to <span class="font-semibold text-red-900">E-Blotter</span>
                 </h1>
                 <p class="text-xs text-neutral-500">Enter your credentials to access your dashboard</p>
             </div>

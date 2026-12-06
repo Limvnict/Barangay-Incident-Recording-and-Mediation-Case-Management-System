@@ -10,8 +10,8 @@
             {{-- Header Section --}}
             <div class="text-center space-y-2">
                 <div class="flex justify-center">
-                    <div class="w-14 h-14 border border-[#762333]/20 bg-stone-50 p-1 flex items-center justify-center">
-                        <img src="{{ asset('images/barangay-logo.png') }}" alt="Barangay Logo"
+                    <div class="w-14 h-14 border  bg-stone-50 p-1 flex items-center justify-center">
+                        <img src="{{ asset('image/Barangay Ugac Norte Mediation Emblem.png') }}" alt="Barangay Logo"
                             class="w-full h-full object-contain"
                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                         <span class="hidden text-xs font-bold text-[#762333]">UGAC</span>

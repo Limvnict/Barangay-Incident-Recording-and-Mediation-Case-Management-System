@@ -6,61 +6,13 @@
 
 <div class="min-h-screen bg-[#FAF8F7] text-[#1E1719] font-sans selection:bg-[#762333] selection:text-white">
 
-    {{-- HEADER --}}
-    <header class="bg-white border-b border-neutral-200 sticky top-0 z-50 backdrop-blur-md bg-white/95">
-        <div class="max-w-7xl mx-auto px-6 sm:px-10 h-20 flex items-center justify-between">
-
-            {{-- Brand Anchor --}}
-            <a href="#home" class="flex items-center gap-3.5 group">
-                <div class="w-11 h-11 border border-[#762333]/20 bg-stone-50 p-1 flex items-center justify-center shrink-0">
-                    <img src="{{ asset('images/barangay-logo.png') }}"
-                         alt="Barangay Logo"
-                         class="w-full h-full object-contain"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <span class="hidden text-[10px] font-bold text-[#762333]">UGAC</span>
-                </div>
-
-                <div>
-                    <h2 class="font-bold text-sm tracking-wide text-neutral-900 group-hover:text-[#762333] transition">
-                        BARANGAY UGAC NORTE
-                    </h2>
-                    <p class="text-[10px] text-neutral-500 uppercase tracking-widest font-medium">
-                        Incident & Mediation Portal
-                    </p>
-                </div>
-            </a>
-
-            {{-- Navigation Links --}}
-            <nav class="flex items-center gap-6 text-xs uppercase tracking-[0.14em]">
-                <a href="#home" class="hidden sm:block text-neutral-600 hover:text-[#762333] font-medium transition">Home</a>
-                <a href="#about" class="hidden sm:block text-neutral-600 hover:text-[#762333] font-medium transition">About</a>
-                <a href="#services" class="hidden sm:block text-neutral-600 hover:text-[#762333] font-medium transition">Services</a>
-
-                <a href="{{ route('login') }}"
-                   class="font-semibold text-[#762333] hover:text-[#551724] transition">
-                    Sign In
-                </a>
-
-                @if (Route::has('register'))
-                    <a href="{{ route('register') }}"
-                       class="bg-[#762333] text-white px-5 py-2.5 font-semibold hover:bg-[#551724] transition">
-                        Register
-                    </a>
-                @endif
-            </nav>
-
-        </div>
-    </header>
-
-
     {{-- HERO SECTION --}}
-    <section id="home" class="relative min-h-[640px] flex items-center overflow-hidden">
+    <section id="home" class="relative min-h-[600px] flex items-center overflow-hidden">
 
         <div class="absolute inset-0 bg-cover bg-center bg-no-repeat"
-             style="background-image: url('{{ asset('images/barangay-hall.jpg') }}');">
+             style="background-image: url('{{ asset('image/barangay-logo.png') }}');">
         </div>
 
-        {{-- Gradient Overlay --}}
         <div class="absolute inset-0 bg-gradient-to-r from-[#2B0E17]/95 via-[#35121E]/90 to-[#2B0E17]/80"></div>
 
         <div class="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-10 py-24">
@@ -68,7 +20,7 @@
             <div class="max-w-3xl space-y-6">
 
                 <p class="text-[#DDA4AF] text-xs uppercase tracking-[0.3em] font-semibold">
-                    Republic of the Philippines • City Jurisdiction
+                    Republic of the Philippines • Barangay Ugac Norte
                 </p>
 
                 <div class="w-16 h-1 bg-[#B34A60]"></div>
@@ -80,7 +32,7 @@
                 </h1>
 
                 <p class="text-neutral-200 leading-relaxed max-w-xl text-sm sm:text-base border-l-2 border-[#D995A3]/40 pl-4">
-                    A digital platform of Barangay Ugac Norte for incident reporting,
+                    Official digital platform of Barangay Ugac Norte for incident reporting,
                     complaint management, and organized community mediation.
                 </p>
 
@@ -88,7 +40,7 @@
 
                     <a href="{{ route('login') }}"
                        class="bg-[#852638] hover:bg-[#631a29] text-white px-8 py-4 text-center text-xs uppercase tracking-[0.16em] font-semibold transition">
-                        Sign In to Portal →
+                        Sign In to Portal
                     </a>
 
                     @if (Route::has('register'))
@@ -137,11 +89,11 @@
             </div>
 
             <div>
-                <div class="border border-neutral-200 p-2 bg-white shadow-xl shadow-stone-200/50">
-                    <img src="{{ asset('images/barangay-hall.jpg') }}"
-                         alt="Barangay Hall"
-                         class="w-full h-[360px] object-cover"
-                         onerror="this.src='https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80';">
+                <div class="border border-neutral-200 p-6 bg-white shadow-xl shadow-stone-200/50 flex items-center justify-center">
+                    <img src="{{ asset('images/barangay-logo.png') }}"
+                         alt="Barangay Ugac Norte Logo"
+                         class="w-full max-w-[320px] h-[320px] object-contain"
+                         onerror="this.style.display='none';">
                 </div>
             </div>
 
@@ -189,7 +141,7 @@
 
                     <a href="{{ route('register') }}"
                        class="inline-flex items-center gap-2 mt-8 text-[#852638] text-xs uppercase tracking-wider font-bold group-hover:translate-x-1 transition-transform">
-                        Get Started →
+                        Get Started
                     </a>
                 </div>
 
@@ -209,7 +161,7 @@
 
                     <a href="{{ route('login') }}"
                        class="inline-flex items-center gap-2 mt-8 text-[#852638] text-xs uppercase tracking-wider font-bold group-hover:translate-x-1 transition-transform">
-                        View Account →
+                        View Account
                     </a>
                 </div>
 
@@ -229,7 +181,7 @@
 
                     <a href="{{ route('login') }}"
                        class="inline-flex items-center gap-2 mt-8 text-[#852638] text-xs uppercase tracking-wider font-bold group-hover:translate-x-1 transition-transform">
-                        View Schedule →
+                        View Schedule
                     </a>
                 </div>
 
@@ -308,7 +260,7 @@
             <div class="pt-2">
                 <a href="{{ route('register') }}"
                    class="inline-block bg-white text-[#762333] hover:bg-neutral-100 px-9 py-4 font-bold text-xs uppercase tracking-[0.18em] transition">
-                    Register Account →
+                    Register Account
                 </a>
             </div>
 
@@ -323,9 +275,15 @@
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-10">
 
             <div class="space-y-3">
-                <h3 class="font-bold text-base tracking-wide">
-                    BARANGAY UGAC NORTE
-                </h3>
+                <div class="flex items-center gap-3">
+                    <img src="{{ asset('images/barangay-logo.png') }}"
+                         alt="Barangay Ugac Norte Logo"
+                         class="w-9 h-9 object-contain bg-white p-1"
+                         onerror="this.style.display='none';">
+                    <h3 class="font-bold text-base tracking-wide">
+                        BARANGAY UGAC NORTE
+                    </h3>
+                </div>
 
                 <p class="text-neutral-400 text-xs max-w-md leading-relaxed">
                     Web-Based Barangay Incident Recording and

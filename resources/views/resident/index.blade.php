@@ -18,8 +18,8 @@
         {{-- Top Banner & Quick Action --}}
         <div class="bg-white border border-stone-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div class="flex items-center gap-4">
-                <div class="w-12 h-12 border border-[#762333]/20 bg-[#FAF8F7] p-1 flex items-center justify-center shrink-0">
-                    <img src="{{ asset('images/barangay-logo.png') }}" 
+                <div class="w-12 h-12 border bg-[#FAF8F7] p-1 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('image/barangay-logo.png') }}" 
                          alt="Barangay Logo" 
                          class="w-full h-full object-contain"
                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -27,7 +27,7 @@
                 </div>
                 <div>
                     <span class="text-[#852638] text-[9px] font-bold tracking-[0.2em] uppercase block">
-                        Resident Case & Docket Portal
+                        Resident Case
                     </span>
                     <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 mt-0.5">
                         Welcome, {{ auth()->user()->name }}

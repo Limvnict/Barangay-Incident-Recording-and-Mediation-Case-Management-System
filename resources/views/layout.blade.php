@@ -13,7 +13,7 @@
                 <div>
                     <div class="px-5 py-5 border-b border-stone-200 flex items-center gap-3">
                         <div class="w-10 h-10 border border-stone-200 bg-[#FAF8F7] p-1 flex items-center justify-center shrink-0">
-                            <img src="{{ asset('images/barangay-logo.png') }}"
+                            <img src="{{ asset('image/barangay-logo.png') }}"
                                  alt="Barangay Logo"
                                  class="w-full h-full object-contain"
                                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
